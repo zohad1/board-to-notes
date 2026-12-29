@@ -35,6 +35,38 @@ describe('pages', () => {
     expect(pages.map((page) => page.strokes.length)).toEqual([30, 20]);
   });
 
+  it('makes one page of a wipe that somebody hides in part', () => {
+    const first = [...row(10, 0, 40_000), ...row(40, 10_000, 40_000)];
+    const late = [...row(70, 20_000, 75_000), ...row(100, 25_000, 80_000)];
+    // They write in the place that is free, while they still stand in front of the old lines.
+    const next = [...row(10, 50_000), ...row(40, 90_000)];
+    const pages = pagesOf([...first, ...late, ...next], 120_000);
+    expect(pages.map((page) => page.strokes.length)).toEqual([40, 20]);
+  });
+
+  it('leaves specks of the old page behind, but not the dot of an i', () => {
+    const dot = (left: number, top: number) => ({
+      ...stroke(left, top, 1000),
+      width: 2,
+      height: 2,
+      ink: new Uint8Array(4).fill(255),
+    });
+    const stays = [stroke(20, 10, 0), dot(24, 5)];
+    const wiped = [...row(40, 5000, 40_000), ...row(70, 9000, 41_000)];
+    const pages = pagesOf([...stays, ...wiped, dot(100, 45), ...row(100, 70_000)], 90_000);
+    expect(pages.map((page) => page.strokes.length)).toEqual([23, 12]);
+  });
+
+  it('has no line for a speck on the empty board', () => {
+    const speck = {
+      ...stroke(300, 200, 5000),
+      width: 2,
+      height: 2,
+      ink: new Uint8Array(4).fill(9),
+    };
+    expect(pagesOf([...row(10, 0), speck], 60_000)[0]?.strokes).toHaveLength(10);
+  });
+
   it('forgets a word that was wrong', () => {
     const wrong = [stroke(200, 10, 6000, 12_000), stroke(214, 10, 6500, 12_000)];
     const strokes = [...row(10, 0), ...wrong, ...row(40, 40_000)];
@@ -75,6 +107,13 @@ describe('lines', () => {
     const [left, middle, right] = [stroke(10, 10, 0), stroke(60, 10, 9000), stroke(110, 10, 1000)];
     expect(linesOf([left, right], 640)).toHaveLength(2);
     expect(linesOf([left, middle, right], 640)).toHaveLength(1);
+  });
+
+  it('puts a dot into the nearest line, and does not change that line', () => {
+    const dot = { ...stroke(48, 33, 100), width: 2, height: 2, ink: new Uint8Array(4).fill(255) };
+    const lines = linesOf([...row(10, 5000), ...row(40, 20_000), dot], 640);
+    expect(lines.map(({ strokes }) => strokes.length)).toEqual([10, 11]);
+    expect(lines[1]).toMatchObject({ born: 20_000, top: 40, height: 14 });
   });
 
   it('keeps two columns apart', () => {

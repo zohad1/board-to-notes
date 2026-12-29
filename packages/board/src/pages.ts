@@ -16,6 +16,8 @@ const WORD = 12;
 const ALL = 0.8;
 /** Ink that was there for less is not writing, but what a sponge left over. */
 const SHORT = 12_000;
+/** Pixels. A smaller piece that is far from all writing is only a speck. */
+const SPECK = 12;
 /** A page needs so much ink that no page before it had. */
 const NEW = 0.05;
 
@@ -25,11 +27,20 @@ const inkOf = (strokes: Iterable<Stroke>) => {
   return all;
 };
 
-const touch = (a: Stroke, b: Stroke) =>
-  a.left < b.left + b.width &&
-  b.left < a.left + a.width &&
-  a.top < b.top + b.height &&
-  b.top < a.top + a.height;
+const touch = (a: Stroke, b: Stroke, near = 0) =>
+  a.left < b.left + b.width + near &&
+  b.left < a.left + a.width + near &&
+  a.top < b.top + b.height + near &&
+  b.top < a.top + a.height + near;
+
+const isSmall = (stroke: Stroke) => inkOf([stroke]) < SPECK;
+
+/** Small pieces that belong to nothing. The dot of an i stays with its letter. */
+function specksOf(strokes: readonly Stroke[]): Set<Stroke> {
+  const small = strokes.filter(isSmall);
+  const letters = strokes.filter((stroke) => !isSmall(stroke));
+  return new Set(small.filter((one) => !letters.some((letter) => touch(letter, one, SPECK))));
+}
 
 /** Sorts strokes into pages. Corrections disappear: a word that was wiped off alone was wrong. */
 export function pagesOf(strokes: readonly Stroke[], end: number): Page[] {
@@ -41,7 +52,8 @@ export function pagesOf(strokes: readonly Stroke[], end: number): Page[] {
   let from = 0;
 
   const close = (to: number) => {
-    const all = [...on].sort((a, b) => a.born - b.born);
+    const specks = specksOf([...on]);
+    const all = [...on].filter((one) => !specks.has(one)).sort((a, b) => a.born - b.born);
     const fresh = all.filter((stroke) => !kept.has(stroke));
     if (fresh.length && inkOf(fresh) >= NEW * inkOf(all)) {
       pages.push({ strokes: all, from, to });
@@ -51,11 +63,17 @@ export function pagesOf(strokes: readonly Stroke[], end: number): Page[] {
   };
   const settle = () => {
     if (!wiped.length) return;
-    const share = inkOf(wiped) / inkOf(on);
-    if (share >= ALL || (share >= LARGE && wiped.length >= WORD))
+    // What is on a page already cannot be lost. The old ink often goes later than the first new word
+    // comes, because somebody stands in front of it.
+    const lost = wiped.filter((stroke) => !kept.has(stroke));
+    const share = inkOf(lost) / inkOf([...on].filter((stroke) => !kept.has(stroke)));
+    if (share >= ALL || (share >= LARGE && lost.length >= WORD))
       close(Math.min(...wiped.map(({ gone }) => gone as number)));
     for (const stroke of wiped) on.delete(stroke);
     wiped = [];
+    // Specks of the old page stay behind, too.
+    const old = [...on].filter((stroke) => kept.has(stroke));
+    for (const speck of specksOf(old)) on.delete(speck);
   };
 
   const events = strokes.flatMap((stroke) => {
@@ -94,9 +112,10 @@ export interface Line {
 export function linesOf(strokes: readonly Stroke[], width: number): Line[] {
   const near = width * 0.08;
   let lines: Line[] = [];
-  for (const stroke of [...strokes].sort((a, b) => a.born - b.born)) {
-    const { born, left, top, height } = stroke;
-    let line: Line = { strokes: [stroke], born, left, top, width: stroke.width, height };
+  const small = strokes.filter(isSmall);
+  const letters = strokes.filter((stroke) => !isSmall(stroke));
+  for (const stroke of letters.sort((a, b) => a.born - b.born)) {
+    let line = lineOf(stroke);
     // A stroke can also close the gap between two lines that were apart until now.
     const others: Line[] = [];
     for (const one of lines) {
@@ -105,8 +124,25 @@ export function linesOf(strokes: readonly Stroke[], width: number): Line[] {
     }
     lines = [...others, line];
   }
+  // A dot is above or below its letter. It belongs to the line, but changes nothing about it.
+  for (const dot of small) {
+    const near = lines
+      .filter((line) => line.strokes.some((one) => touch(one, dot, SPECK)))
+      .sort((a, b) => gapTo(a, dot) - gapTo(b, dot))[0];
+    if (near) near.strokes.push(dot);
+    else lines.push(lineOf(dot));
+  }
   return lines.sort((a, b) => a.born - b.born);
 }
+
+/** Pixels up or down from a line to a dot. */
+const gapTo = (line: Line, { top, height }: Stroke) =>
+  Math.max(line.top - top - height, top - line.top - line.height);
+
+const lineOf = (stroke: Stroke): Line => {
+  const { born, left, top, width, height } = stroke;
+  return { strokes: [stroke], born, left, top, width, height };
+};
 
 /** Next to each other, and at the same height? */
 function belong(a: Line, b: Line, near: number): boolean {

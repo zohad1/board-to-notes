@@ -1,0 +1,135 @@
+.lesson {
+  width: min(62rem, 100%);
+  margin: auto;
+  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 2.5rem) 8rem;
+  display: grid;
+  gap: 1.4rem;
+}
+.back {
+  justify-self: start;
+  padding: 0.4rem 0;
+  color: var(--pen);
+  font-weight: 650;
+}
+.title {
+  width: 100%;
+  padding: 0.1rem 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: 650 clamp(1.7rem, 4.5vw, 2.7rem) / 1.45 var(--hand);
+  letter-spacing: -0.02em;
+  color: var(--pen);
+}
+.title:hover {
+  border-color: var(--rule);
+}
+.title:focus-visible {
+  outline: 0;
+  border-color: var(--pen);
+}
+.hint {
+  font-weight: 600;
+}
+.note {
+  padding: 0.7rem 1rem;
+  background: #ffe9a8;
+  border-radius: 0.3rem;
+}
+.sheet {
+  padding: 1rem 1rem 1rem 3.2rem;
+}
+.number {
+  position: absolute;
+  left: 0;
+  top: 1rem;
+  width: 2.6rem;
+  text-align: center;
+  font: 600 1.05rem / 1.5 var(--hand);
+  color: var(--pen);
+}
+.board {
+  position: relative;
+}
+.line {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 0.3rem;
+  background: none;
+  cursor: pointer;
+}
+.line:hover {
+  background: rgb(27 63 143 / 0.09);
+}
+.line[aria-current] {
+  background: rgb(255 216 77 / 0.38);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.player {
+  position: fixed;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem max(1rem, calc((100vw - 57rem) / 2)) calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--paper-dark);
+  color: #fff;
+}
+.player :focus-visible {
+  outline-color: #ffd84d;
+}
+.play,
+.speed {
+  min-height: 2.9rem;
+  border: 0;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+.play {
+  min-width: 5.5rem;
+  background: #ffd84d;
+  color: #2c1a09;
+}
+.speed {
+  min-width: 3.4rem;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+.player input {
+  width: 100%;
+  min-width: 0;
+  height: 2rem;
+  margin: 0;
+  accent-color: #ffd84d;
+}
+.clock {
+  min-width: 3.2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media print {
+  .player,
+  .actions,
+  .back,
+  .hint {
+    display: none;
+  }
+  .lesson {
+    width: 100%;
+    padding: 0;
+  }
+  .sheet {
+    padding: 0;
+    break-inside: avoid;
+  }
+  .number {
+    display: none;
+  }
+}

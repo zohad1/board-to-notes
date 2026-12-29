@@ -1,0 +1,126 @@
+@import "@fontsource-variable/playpen-sans";
+@import "@fontsource-variable/schibsted-grotesk";
+
+:root {
+  /* An exercise book in brown paper, with a label on it, and ruled pages in it. */
+  --paper-brown: #b57b43;
+  --paper-fold: #8f5b2b;
+  --paper-dark: #4b2c11;
+  --page: #fdfdfb;
+  --rule: #bcd3ee;
+  --margin: #e2697b;
+  --pen: #1b3f8f;
+  --pen-deep: #142e69;
+  --ink: #20263a;
+  --ink-soft: #555c74;
+  --label: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --hand: "Playpen Sans Variable", "Playpen Sans", cursive;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--page);
+  font: 1.0625rem / 1.5 var(--label);
+  -webkit-text-size-adjust: 100%;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+h1 {
+  font: 650 clamp(1.9rem, 4.6vw, 3.2rem) / 1.1 var(--hand);
+  letter-spacing: -0.02em;
+  color: var(--pen);
+  text-wrap: balance;
+}
+h2 {
+  font: 650 1.4rem / 1.2 var(--hand);
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible,
+label:has(input:focus-visible) {
+  outline: 3px solid var(--pen);
+  outline-offset: 3px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.1rem;
+  padding: 0.55rem 1.4rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: var(--pen);
+  color: #fff;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover {
+  background: var(--pen-deep);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.button.quiet {
+  background: #fff;
+  color: var(--pen);
+  box-shadow: inset 0 0 0 1.5px var(--pen);
+}
+.button.quiet:hover {
+  background: #eaf1fc;
+}
+.button.danger {
+  background: #a51f33;
+}
+/* A page of the book: blue lines, and a red one at the side. */
+.sheet {
+  --gap: 2rem;
+  position: relative;
+  background:
+    linear-gradient(90deg, transparent 2.6rem, var(--margin) 2.6rem 2.7rem, transparent 2.7rem),
+    repeating-linear-gradient(
+      transparent 0 calc(var(--gap) - 1px),
+      var(--rule) calc(var(--gap) - 1px) var(--gap)
+    ),
+    #fff;
+  border-radius: 0.2rem;
+  box-shadow:
+    0 1px 2px rgb(75 44 17 / 0.25),
+    0 10px 26px rgb(75 44 17 / 0.16);
+}
+canvas {
+  display: block;
+  width: 100%;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media print {
+  .sheet {
+    box-shadow: none;
+    background: none;
+  }
+}

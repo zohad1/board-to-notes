@@ -90,7 +90,7 @@ export class InkFinder {
     // From here on, ink is always darker than the board.
     if (this.#dark)
       for (let i = 0; i < flat.length; i++) flat[i] = Math.max(0, 256 - (flat[i] as number));
-    const covered = this.#cover.look(picture.data, at).slice();
+    const covered = this.#around(this.#cover.look(picture.data, at));
     this.#steady(flat, covered);
     this.#moveBack(flat, covered);
     this.#past.push({ at, flat, covered });
@@ -99,6 +99,25 @@ export class InkFinder {
     this.#compare();
     const went = this.#wipe(at);
     return this.#write(picture) || went;
+  }
+
+  /**
+   * At the edge of somebody a square is half board and half sleeve, and looks free. If they stand
+   * still, the sleeve looks like ink. So the squares next to somebody are hidden, too.
+   */
+  #around(covered: Uint8Array): Uint8Array {
+    const { columns, rows } = this.#cover;
+    const wide = new Uint8Array(covered.length);
+    covered.forEach((one, i) => {
+      if (!one) return;
+      const [column, row] = [i % columns, Math.floor(i / columns)];
+      for (let v = Math.max(0, row - 1); v <= Math.min(rows - 1, row + 1); v++) {
+        for (let u = Math.max(0, column - 1); u <= Math.min(columns - 1, column + 1); u++) {
+          wide[v * columns + u] = 1;
+        }
+      }
+    });
+    return wide;
   }
 
   /**

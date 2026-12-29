@@ -108,6 +108,9 @@ function measure({ seed, minutes, knock }: Task): Result {
     const own = same.filter((stroke) => pixels.some((i) => stroke.near.has(i)));
     if (own.length) late.push(Math.min(...own.map(({ from }) => from)) - mark.born);
   }
+  // If the board is wiped just before the end, there is no new page.
+  const stood = marks.filter(({ born, gone }) => (gone ?? length) - born >= SHORT);
+  const truePages = new Set(stood.map(({ born }) => pageOf(born))).size;
   const ink = strokes.reduce((sum, { pixels }) => sum + pixels.length, 0);
   // A pixel can be near two letters, but it only counts once.
   const good = strokes.reduce((sum, one) => sum + Math.min(one.good, one.pixels.length), 0);
@@ -119,7 +122,7 @@ function measure({ seed, minutes, knock }: Task): Result {
     aside: aside.size,
     late,
     pages: pagesOf(finder.strokes, length * 1000).length,
-    truePages: lesson.wipes.length + 1,
+    truePages,
     cost: cost / (length * 2),
   };
 }

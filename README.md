@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/zohad1/board-to-notes/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zohad1/board-to-notes/actions/workflows/ci.yml)
 
+**Try it: [board-to-notes.vercel.app](https://board-to-notes.vercel.app)**
+
 **The whole board. Nobody in front of it.** Lean your phone against something in class. It copies what is written on the board, takes the teacher out of the picture, and keeps each line together with what was said while it was written. Tap a line, and hear it again.
 
 ![A lesson, with one line playing](docs/images/lesson.webp)
